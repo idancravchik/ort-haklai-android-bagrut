@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from 'react';
+import { useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { Icon } from './Icon';
 
 interface UploadHeroProps {
@@ -6,7 +6,7 @@ interface UploadHeroProps {
   progress: { percent: number; label: string } | null;
   error: string | null;
   onFileSelected: (file: File) => void;
-  onLoadSample: () => void;
+  onRepoSubmit: (repoInput: string) => void;
 }
 
 export function UploadHero({
@@ -14,10 +14,11 @@ export function UploadHero({
   progress,
   error,
   onFileSelected,
-  onLoadSample,
+  onRepoSubmit,
 }: UploadHeroProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [repoInput, setRepoInput] = useState('');
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -27,6 +28,12 @@ export function UploadHero({
     if (dropped) {
       onFileSelected(dropped);
     }
+  };
+
+  const handleRepoFormSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (isExtracting) return;
+    onRepoSubmit(repoInput);
   };
 
   return (
@@ -41,65 +48,105 @@ export function UploadHero({
             מתכוננים לבגרות בפרויקטי אנדרואיד — בית ספר אורט חקלאי
           </h1>
           <p className="hero-subtitle">
-            העלו את קובץ ה-ZIP של פרויקט האנדרואיד שלכם וקבלו בדיקת עמידה מלאה במחוון משרד החינוך
-            (תשפ״ז, 5 יח״ל) ושאלון הכנה מותאם אישית של 25 שאלות פתוחות עם משוב AI.
+            העלו את קובץ ה-ZIP של פרויקט האנדרואיד שלכם או הדביקו כתובת של ריפוזיטורי ציבורי,
+            וקבלו בדיקת עמידה מלאה במחוון משרד החינוך (תשפ״ז, 5 יח״ל) ושאלון הכנה מותאם אישית של 25 שאלות פתוחות.
           </p>
         </div>
 
-        <div
-          className={`upload-dropzone ${dragging ? 'dragging' : ''}`}
-          onDragOver={(e) => {
-            e.preventDefault();
-            if (!isExtracting) setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={handleDrop}
-        >
-          <div className="dropzone-icon-wrap" aria-hidden="true">
-            <Icon name="folder_zip" size={30} />
-          </div>
-          <p className="dropzone-title">העלאת קובץ ZIP של פרויקט אנדרואיד</p>
-          <p className="dropzone-hint">
-            גררו לכאן את תיקיית הפרויקט הדחוסה (.zip) או בחרו קובץ מהמחשב — קבצי build ומדיה כבדה מסוננים אוטומטית.
-          </p>
-
-          <input
-            ref={inputRef}
-            id="zip-file-input"
-            type="file"
-            accept=".zip,application/zip"
-            className="visually-hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) onFileSelected(file);
-              e.target.value = '';
+        <div className="upload-options-grid">
+          <div
+            className={`upload-dropzone ${dragging ? 'dragging' : ''}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!isExtracting) setDragging(true);
             }}
-          />
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+          >
+            <span className="option-badge blue">אפשרות 1</span>
+            <div className="dropzone-icon-wrap" aria-hidden="true">
+              <Icon name="folder_zip" size={28} />
+            </div>
+            <h2 className="dropzone-title">העלאת קובץ ZIP</h2>
+            <p className="dropzone-hint">
+              גררו לכאן את תיקיית הפרויקט הדחוסה (.zip) או בחרו קובץ מהמחשב — קבצי build ומדיה מסוננים אוטומטית.
+            </p>
 
-          <div className="dropzone-actions">
-            <button
-              type="button"
-              id="upload-zip-btn"
-              className="btn btn-primary"
-              disabled={isExtracting}
-              onClick={() => inputRef.current?.click()}
-            >
-              <Icon name="upload" size={19} />
-              העלאת קובץ ZIP של הפרויקט
-            </button>
+            <input
+              ref={inputRef}
+              id="zip-file-input"
+              type="file"
+              accept=".zip,application/zip"
+              className="visually-hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) onFileSelected(file);
+                e.target.value = '';
+              }}
+            />
 
-            <button
-              type="button"
-              id="load-sample-btn"
-              className="btn btn-outlined"
-              disabled={isExtracting}
-              onClick={onLoadSample}
-            >
-              <Icon name="science" size={19} />
-              טען פרויקט לדוגמה (חממה חכמה)
-            </button>
+            <div className="dropzone-actions">
+              <button
+                type="button"
+                id="upload-zip-btn"
+                className="btn btn-primary"
+                disabled={isExtracting}
+                onClick={() => inputRef.current?.click()}
+              >
+                <Icon name="upload" size={19} />
+                העלאת קובץ ZIP
+              </button>
+            </div>
           </div>
 
+          <div className="repo-card">
+            <span className="option-badge green">אפשרות 2</span>
+            <div className="repo-icon-wrap" aria-hidden="true">
+              <Icon name="public" size={28} />
+            </div>
+            <h2 className="dropzone-title">קישור לריפוזיטורי ציבורי</h2>
+            <p className="dropzone-hint">
+              הדביקו דומיין או כתובת של ריפוזיטורי ציבורי (GitHub או GitLab) — הטעינה מתבצעת ישירות מהדפדפן.
+            </p>
+
+            <form className="repo-form" onSubmit={handleRepoFormSubmit} noValidate>
+              <label htmlFor="repo-url-input" className="visually-hidden">
+                כתובת או דומיין של ריפוזיטורי ציבורי
+              </label>
+              <div className="repo-input-wrap">
+                <Icon name="link" size={18} className="repo-input-icon" />
+                <input
+                  id="repo-url-input"
+                  type="text"
+                  dir="ltr"
+                  className="repo-input"
+                  placeholder="github.com/username/android-project"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={repoInput}
+                  disabled={isExtracting}
+                  onChange={(e) => setRepoInput(e.target.value)}
+                />
+              </div>
+              <p className="repo-examples" dir="ltr">
+                github.com/owner/repo · gitlab.com/group/project · owner/repo
+              </p>
+              <div className="dropzone-actions">
+                <button
+                  type="submit"
+                  id="load-repo-btn"
+                  className="btn btn-green"
+                  disabled={isExtracting}
+                >
+                  <Icon name="download" size={19} />
+                  טען פרויקט מהריפו
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div className="hero-privacy-bar">
           <div className="privacy-note">
             <Icon name="verified_user" size={16} style={{ color: 'var(--green)' }} />
             עיבוד בזיכרון בלבד — הפרויקט, התשובות והתוצאות אינם נשמרים בשום מקום.
@@ -119,14 +166,14 @@ export function UploadHero({
               </div>
             </div>
           )}
-        </div>
 
-        {error && (
-          <div className="banner error" role="alert" style={{ maxWidth: 760, margin: '16px auto 0' }}>
-            <Icon name="error" size={20} />
-            <span>{error}</span>
-          </div>
-        )}
+          {error && (
+            <div className="banner error" role="alert" style={{ maxWidth: 820, margin: '16px auto 0' }}>
+              <Icon name="error" size={20} />
+              <span>{error}</span>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="capabilities-grid">

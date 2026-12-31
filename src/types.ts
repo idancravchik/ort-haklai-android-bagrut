@@ -13,6 +13,9 @@ export interface ExtractedProject {
   hasGoogleServicesJson: boolean;
   totalBytesRead: number;
   isLikelyAndroidProject: boolean;
+  sourceType?: 'zip' | 'repo';
+  sourceLabel?: string;
+  sourceUrl?: string;
 }
 
 export interface StaticSummary {

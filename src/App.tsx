@@ -21,7 +21,7 @@ import {
   runLocalRubricAnalysis,
   safeFetchJson,
 } from './utils/clientFallback';
-import { buildSampleAndroidZipFile } from './utils/sampleProjectData';
+import { loadPublicAndroidRepo } from './utils/repoLoader';
 import { extractAndroidZip } from './utils/zipExtractor';
 
 export function App() {
@@ -164,6 +164,24 @@ export function App() {
     [userApiKey]
   );
 
+  const activateExtractedProject = useCallback(
+    (extracted: ExtractedProject) => {
+      if (extracted.files.length === 0 || !extracted.isLikelyAndroidProject) {
+        throw new Error(
+          'לא נמצאו קבצי פרויקט אנדרואיד תקינים בפרויקט (AndroidManifest.xml, Gradle, Java/Kotlin/C#).'
+        );
+      }
+      setProject(extracted);
+      setRubricData(null);
+      setQuizData(null);
+      setActiveTab('rubric');
+      setCodeSelectedPath(extracted.files[0]?.path || null);
+
+      void runRubricAnalysis(extracted);
+    },
+    [runRubricAnalysis]
+  );
+
   const processZipFile = useCallback(
     async (file: File) => {
       setUploadError(null);
@@ -171,18 +189,7 @@ export function App() {
       setExtractProgress({ percent: 10, label: 'מתחיל קריאת קובץ…' });
       try {
         const extracted = await extractAndroidZip(file, setExtractProgress);
-        if (extracted.files.length === 0 || !extracted.isLikelyAndroidProject) {
-          throw new Error(
-            'לא נמצאו קבצי פרויקט אנדרואיד תקינים בתוך ה-ZIP (AndroidManifest.xml, Gradle, Java/Kotlin/C#).'
-          );
-        }
-        setProject(extracted);
-        setRubricData(null);
-        setQuizData(null);
-        setActiveTab('rubric');
-        setCodeSelectedPath(extracted.files[0]?.path || null);
-
-        void runRubricAnalysis(extracted);
+        activateExtractedProject(extracted);
       } catch (err) {
         setUploadError(err instanceof Error ? err.message : 'לא הצלחנו לקרוא את קובץ ה-ZIP.');
       } finally {
@@ -190,22 +197,30 @@ export function App() {
         setExtractProgress(null);
       }
     },
-    [runRubricAnalysis]
+    [activateExtractedProject]
   );
 
-  const handleLoadSample = useCallback(async () => {
-    setUploadError(null);
-    setIsExtracting(true);
-    setExtractProgress({ percent: 10, label: 'יוצר קובץ ZIP לדוגמה (חממה חכמה — אורט חקלאי)…' });
-    try {
-      const sampleFile = await buildSampleAndroidZipFile();
-      await processZipFile(sampleFile);
-    } catch (err) {
-      setUploadError(err instanceof Error ? err.message : 'שגיאה בטעינת הפרויקט לדוגמה.');
-      setIsExtracting(false);
-      setExtractProgress(null);
-    }
-  }, [processZipFile]);
+  const processPublicRepo = useCallback(
+    async (repoInput: string) => {
+      setUploadError(null);
+      setIsExtracting(true);
+      setExtractProgress({ percent: 10, label: 'מפענח את כתובת הריפוזיטורי…' });
+      try {
+        const extracted = await loadPublicAndroidRepo(repoInput, setExtractProgress);
+        activateExtractedProject(extracted);
+      } catch (err) {
+        setUploadError(
+          err instanceof Error
+            ? err.message
+            : 'לא הצלחנו לטעון את הריפוזיטורי הציבורי. נסו להעלות קובץ ZIP באפשרות 1.'
+        );
+      } finally {
+        setIsExtracting(false);
+        setExtractProgress(null);
+      }
+    },
+    [activateExtractedProject]
+  );
 
   const handleTabChange = (tab: 'rubric' | 'quiz') => {
     setActiveTab(tab);
@@ -247,7 +262,7 @@ export function App() {
               progress={extractProgress}
               error={uploadError}
               onFileSelected={processZipFile}
-              onLoadSample={handleLoadSample}
+              onRepoSubmit={processPublicRepo}
             />
           ) : (
             <>

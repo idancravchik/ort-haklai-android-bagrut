@@ -352,15 +352,30 @@ select {
   line-height: 1.6;
 }
 
-.upload-dropzone {
-  max-width: 760px;
+.upload-options-grid {
+  max-width: 920px;
   margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.upload-dropzone,
+.repo-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   background: var(--bg-page);
-  border: 2px dashed #aecbfa;
   border-radius: var(--radius-lg);
-  padding: 36px 24px;
+  padding: 28px 22px 26px;
   text-align: center;
   transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.upload-dropzone {
+  border: 2px dashed #aecbfa;
 }
 
 .upload-dropzone.dragging {
@@ -369,32 +384,69 @@ select {
   box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.12);
 }
 
-.dropzone-icon-wrap {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: var(--blue-tint);
-  color: var(--blue);
-  display: grid;
-  place-items: center;
-  margin: 0 auto 16px;
+.repo-card {
+  border: 2px solid #ceead6;
 }
 
-.dropzone-icon-wrap .material-symbols-outlined {
-  font-size: 30px;
+.repo-card:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgba(30, 142, 62, 0.1);
+}
+
+.option-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.option-badge.blue {
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+}
+
+.option-badge.green {
+  background: var(--green-tint);
+  color: var(--green-ink);
+}
+
+.dropzone-icon-wrap,
+.repo-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+}
+
+.dropzone-icon-wrap {
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+
+.repo-icon-wrap {
+  background: var(--green-tint);
+  color: var(--green);
 }
 
 .dropzone-title {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink-primary);
 }
 
 .dropzone-hint {
-  margin: 0 0 20px;
+  margin: 0 0 18px;
   font-size: 0.92rem;
   color: var(--ink-secondary);
+  line-height: 1.5;
+  max-width: 340px;
 }
 
 .dropzone-actions {
@@ -402,7 +454,74 @@ select {
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-top: auto;
+  width: 100%;
+}
+
+.repo-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+}
+
+.repo-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.repo-input-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-tertiary);
+  pointer-events: none;
+}
+
+.repo-input {
+  width: 100%;
+  min-block-size: 44px;
+  padding: 10px 14px 10px 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.repo-input:hover:not(:disabled) {
+  border-color: #8ab4f8;
+}
+
+.repo-input:focus {
+  outline: none;
+  background: var(--bg-page);
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(30, 142, 62, 0.15);
+}
+
+.repo-input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.repo-examples {
+  margin: 0 0 10px;
+  font-size: 0.76rem;
+  color: var(--ink-tertiary);
+  font-family: var(--font-mono);
+  word-break: break-word;
+}
+
+.hero-privacy-bar {
+  max-width: 920px;
+  margin: 20px auto 0;
+  text-align: center;
 }
 
 .privacy-note {
@@ -410,13 +529,28 @@ select {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   color: var(--ink-secondary);
 }
 
-.privacy-note .material-symbols-outlined {
-  font-size: 16px;
-  color: var(--green);
+.source-repo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--green-tint);
+  color: var(--green-ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid #ceead6;
+}
+
+.source-repo-chip:hover {
+  background: #d7eedd;
+  text-decoration: underline;
 }
 
 .upload-progress {
@@ -1676,6 +1810,7 @@ dialog.key-dialog::backdrop {
     padding: 28px 18px;
   }
 
+  .upload-options-grid,
   .capabilities-grid,
   .mode-tabs,
   .grade-columns {

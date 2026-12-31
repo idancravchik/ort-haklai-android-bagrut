@@ -70,6 +70,18 @@ export function ProjectOverview({
                 {project.redactedSecretsCount} מחרוזות רגישות הוסתרו אוטומטית
               </span>
             )}
+            {project.sourceUrl && project.sourceLabel && (
+              <a
+                href={project.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                className="source-repo-chip"
+              >
+                <Icon name="public" size={15} />
+                {project.sourceLabel}
+              </a>
+            )}
           </div>
         </div>
 
